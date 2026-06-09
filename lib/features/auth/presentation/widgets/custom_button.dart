@@ -5,7 +5,7 @@ class PrimaryButton extends StatelessWidget {
   const PrimaryButton({required this.label, required this.onPressed});
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class OutlinedCustomButton extends StatelessWidget {
   const OutlinedCustomButton({required this.label, required this.onPressed});
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

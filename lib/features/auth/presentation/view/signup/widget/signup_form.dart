@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:product_webapp/core/common/widgets/loader.dart';
 import 'package:product_webapp/core/theme/app_colors.dart';
 import 'package:product_webapp/core/utils/show_snackbar.dart';
 import 'package:product_webapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:product_webapp/features/auth/presentation/view/login/login_screen.dart';
-import 'package:product_webapp/features/auth/presentation/view/signup/signup_screen.dart';
 import 'package:product_webapp/features/auth/presentation/widgets/auth_form.dart';
 
 import '../../../widgets/custom_button.dart';
@@ -49,17 +47,17 @@ class _SignupFormState extends State<SignupForm> {
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
-        if(state is AuthSuccess){
-          showSnackBar(context, 'Created successfully');
+        if (state is AuthSignUpSuccess) {
+          showSnackBar(context, 'Account created successfully');
+          Navigator.of(context).pop();
         }
-        if(state is AuthFailure){
+        if (state is AuthFailure) {
           showSnackBar(context, state.message);
         }
       },
       builder: (context, state) {
-        if(state is AuthLoading){
-         return const Loader(); 
-        }
+        final isLoading = state is AuthLoading;
+
         return Form(
           key: _formKey,
           child: Column(
@@ -128,16 +126,23 @@ class _SignupFormState extends State<SignupForm> {
                 },
               ),
               const SizedBox(height: 28),
-              PrimaryButton(label: 'Sign Up', onPressed: _onSignUp),
+              PrimaryButton(
+                label: isLoading ? 'Creating account...' : 'Sign Up',
+                onPressed: isLoading ? null : _onSignUp,
+              ),
               const SizedBox(height: 16),
               OutlinedCustomButton(
                 label: 'Go To Login Screen',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => LoginScreen()),
-                  );
-                },
+                onPressed: isLoading
+                    ? null
+                    : () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                        );
+                      },
               ),
             ],
           ),

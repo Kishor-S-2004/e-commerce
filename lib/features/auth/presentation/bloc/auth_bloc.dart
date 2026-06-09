@@ -42,7 +42,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   void _onAuthSignUp(AuthSignUp event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
+    emit(AuthSignUpLoading());
     final response = await _userSignUp(
       UserSignUpParams(
         email: event.email,
@@ -50,12 +50,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         confirmPassword: event.confirmPassword,
       ),
     );
-    response.fold(
-      (l) => emit(AuthFailure(message: l.message)),
-      (r) => emit(AuthSuccess(uid: r)),
+    await response.fold(
+      (l) async => emit(AuthFailure(message: l.message)),
+      (r) async {
+        await _userSignOut(NoParams());
+        emit(AuthSignUpSuccess());
+      },
     );
   }
-
 
   void _onAuthSignIn(AuthSignIn event,Emitter<AuthState> emit)async{
     emit(AuthLoading());
